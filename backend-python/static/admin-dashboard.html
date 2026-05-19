@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Classroom Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 260px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px 0;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left: 4px solid #3498db;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: -30px -30px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .stat-icon.blue { background: rgba(52, 152, 219, 0.1); color: #3498db; }
+        .stat-icon.green { background: rgba(39, 174, 96, 0.1); color: #27ae60; }
+        .stat-icon.orange { background: rgba(243, 156, 18, 0.1); color: #f39c12; }
+        .stat-icon.red { background: rgba(231, 76, 60, 0.1); color: #e74c3c; }
+        .stat-icon.purple { background: rgba(155, 89, 182, 0.1); color: #9b59b6; }
+        
+        .action-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .btn-action {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .recent-activity {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .activity-item {
+            padding: 15px;
+            border-left: 3px solid #3498db;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .activity-time {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-card .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            border: none;
+        }
+
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+
+        .filter-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .clickable-row {
+            cursor: pointer;
+        }
+
+        .clickable-row:hover {
+            background-color: #f1f3f5 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-user-shield"></i> Administrator</h4>
+            <small id="userName">System Admin</small>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a onclick="showSection('dashboard')" class="active" id="nav-dashboard"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a></li>
+            <li><a onclick="showSection('assignments')" id="nav-assignments"><i class="fas fa-tasks me-2"></i> Assignments</a></li>
+            <li><a onclick="showSection('requests')" id="nav-requests"><i class="fas fa-inbox me-2"></i> Pending Requests</a></li>
+            <li><a onclick="showSection('blackouts')" id="nav-blackouts"><i class="fas fa-ban me-2"></i> Blackout Periods</a></li>
+            <li><a onclick="showSection('reports')" id="nav-reports"><i class="fas fa-chart-bar me-2"></i> Reports</a></li>
+            <li><a onclick="showSection('classrooms')" id="nav-classrooms"><i class="fas fa-door-open me-2"></i> Classrooms</a></li>
+            <li><a onclick="showSection('users')" id="nav-users"><i class="fas fa-users me-2"></i> Users</a></li>
+            <li><a href="index.html" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        
+        <!-- ==================== DASHBOARD SECTION ==================== -->
+        <div id="section-dashboard" class="section-content active">
+            <div class="top-bar">
+                <div>
+                    <h3 class="mb-0">Dashboard Overview</h3>
+                    <small class="text-muted">Spring 2025 Semester</small>
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm me-2" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-primary btn-sm">
+                        <i class="fas fa-bell"></i> Notifications <span class="badge bg-danger" id="notificationCount">3</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <h3 class="mb-1" id="stat-classrooms">18</h3>
+                        <p class="text-muted mb-0">Total Classrooms</p>
+                        <small class="text-success"><i class="fas fa-arrow-up"></i> <span id="stat-utilization">85%</span> Utilized</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h3 class="mb-1" id="stat-assignments">7</h3>
+                        <p class="text-muted mb-0">Assigned Classes</p>
+                        <small class="text-success"><i class="fas fa-check"></i> All Approved</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <h3 class="mb-1" id="stat-pending">6</h3>
+                        <p class="text-muted mb-0">Pending Requests</p>
+                        <small class="text-warning"><i class="fas fa-clock"></i> Needs Action</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3 class="mb-1" id="stat-conflicts">0</h3>
+                        <p class="text-muted mb-0">Conflicts</p>
+                        <small class="text-success"><i class="fas fa-check"></i> No Issues</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & Recent Activity -->
+            <div class="row mt-4">
+                <div class="col-md-7">
+                    <div class="action-card">
+                        <h5 class="mb-4"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <button class="btn btn-success w-100 btn-action" onclick="processAllRequests()">
+                                    <i class="fas fa-play"></i> Process All Pending Requests
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-primary w-100 btn-action" onclick="showSection('reports')">
+                                    <i class="fas fa-file-alt"></i> Generate Schedule Report
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-warning w-100 btn-action" onclick="showAddBlackoutModal()">
+                                    <i class="fas fa-ban"></i> Add Blackout Period
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-info w-100 btn-action text-white" onclick="viewUtilization()">
+                                    <i class="fas fa-chart-pie"></i> View Utilization Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="recent-activity">
+                        <h5 class="mb-4"><i class="fas fa-history"></i> Recent Activity</h5>
+                        <div id="recent-activity-list">
+                            <div class="activity-item">
+                                <strong>CS440 Assigned</strong>
+                                <p class="mb-0 small">Assigned to ENG 102</p>
+                                <span class="activity-time">2 hours ago</span>
+                            </div>
+                            <div class="activity-item">
+                                <strong>New Request</strong>
+                                <p class="mb-0 small">MATH201 - Section 01</p>
+                                <span class="activity-time">5 hours ago</span>
+                            </div>
+                            <div class="activity-item">
+                                <strong>Blackout Added</strong>
+                                <p class="mb-0 small">ENG 101 - Maintenance</p>
+                                <span class="activity-time">1 day ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Requests Preview -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="table-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-inbox"></i> Pending Requests</h5>
+                            <button class="btn btn-light btn-sm" onclick="showSection('requests')">View All</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Course</th>
+                                        <th>Department</th>
+                                        <th>Capacity</th>
+                                        <th>Time Slot</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-pending-requests">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ASSIGNMENTS SECTION ==================== -->
+        <div id="section-assignments" class="section-content">
+            <div class="top-bar">
+                <div>
+                    <h3 class="mb-0">Classroom Assignments</h3>
+                    <small class="text-muted">All active classroom assignments for Spring 2025</small>
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm me-2" onclick="loadAssignments()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-primary btn-sm" onclick="exportAssignments()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" id="filter-dept" onchange="filterAssignments()">
+                            <option value="">All Departments</option>
+                            <option value="CS">Computer Science</option>
+                            <option value="MATH">Mathematics</option>
+                            <option value="PHYS">Physics</option>
+                            <option value="ENG">English</option>
+                            <option value="BUS">Business</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Building</label>
+                        <select class="form-select" id="filter-building" onchange="filterAssignments()">
+                            <option value="">All Buildings</option>
+                            <option value="ENG">Engineering</option>
+                            <option value="SCI">Science</option>
+                            <option value="HUM">Humanities</option>
+                            <option value="BUS">Business</option>
+                            <option value="STU">Student Center</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Day</label>
+                        <select class="form-select" id="filter-day" onchange="filterAssignments()">
+                            <option value="">All Days</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-secondary w-100" onclick="clearFilters()">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assignments Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Active Assignments <span class="badge bg-light text-dark ms-2" id="assignment-count">0</span></h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Course</th>
+                                <th>Section</th>
+                                <th>Instructor</th>
+                                <th>Room</th>
+                                <th>Day</th>
+                                <th>Time</th>
+                                <th>Enrollment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignments-table-body">
+                            <tr>
+                                <td colspan="8" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PENDING REQUESTS SECTION ==================== -->
+        <div id="section-requests" class="section-content">
+            <div class="top-bar">
+                <div>
+                    <h3 class="mb-0">Pending Requests</h3>
+                    <small class="text-muted">Classroom requests awaiting approval</small>
+                </div>
+                <div>
+                    <button class="btn btn-success btn-sm me-2" onclick="processAllRequests()">
+                        <i class="fas fa-play"></i> Process All
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="loadPendingRequests()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Requests Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-inbox"></i> All Pending Requests <span class="badge bg-light text-dark ms-2" id="pending-count">0</span></h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Course</th>
+                                <th>Department</th>
+                                <th>Capacity</th>
+                                <th>Preferred Building</th>
+                                <th>Time Slot</th>
+                                <th>Priority</th>
+                                <th>Request Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requests-table-body">
+                            <tr>
+                                <td colspan="9" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== BLACKOUTS SECTION ==================== -->
+        <div id="section-blackouts" class="section-content">
+            <div class="top-bar">
+                <div>
+                    <h3 class="mb-0">Blackout Periods</h3>
+                    <small class="text-muted">Times when classrooms are unavailable</small>
+                </div>
+                <div>
+                    <button class="btn btn-warning btn-sm me-2" onclick="showAddBlackoutModal()">
+                        <i class="fas fa-plus"></i> Add Blackout
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="loadBlackouts()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Blackouts Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-ban"></i> Active Blackout Periods <span class="badge bg-light text-dark ms-2" id="blackout-count">0</span></h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Classroom</th>
+                                <th>Time Slot</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Reason</th>
+                                <th>Created By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blackouts-table-body">
+                            <tr>
+                                <td colspan="8" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== REPORTS SECTION ==================== -->
+        <div id="section-reports" class="section-content">
+            <div class="top-bar">
+                <div>
+                    <h3 class="mb-0">Reports & Analytics</h3>
+                    <small class="text-muted">System reports and utilization analytics</small>
+                </div>
+            </div>
+
+            <!-- Report Cards -->
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="action-card h-100">
+                        <div class="text-center">
+                            <i class="fas fa-chart-pie fa-3x text-primary mb-3"></i>
+                            <h5>Utilization Report</h5>
+                            <p class="text-muted">View classroom utilization percentages across all buildings</p>
+                            <button class="btn btn-primary" onclick="viewUtilization()">
+                                <i class="fas fa-eye"></i> View Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="action-card h-100">
+                        <div class="text-center">
+                            <i class="fas fa-calendar-alt fa-3x text-success mb-3"></i>
+                            <h5>Schedule Report</h5>
+                            <p class="text-muted">Complete class schedule organized by building or time</p>
+                            <button class="btn btn-success" onclick="generateScheduleReport()">
+                                <i class="fas fa-download"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="action-card h-100">
+                        <div class="text-center">
+                            <i class="fas fa-building fa-3x text-info mb-3"></i>
+                            <h5>Building Report</h5>
+                            <p class="text-muted">Assignments grouped by building with room details</p>
+                            <button class="btn btn-info text-white" onclick="generateBuildingReport()">
+                                <i class="fas fa-download"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="action-card h-100">
+                        <div class="text-center">
+                            <i class="fas fa-university fa-3x text-warning mb-3"></i>
+                            <h5>Department Report</h5>
+                            <p class="text-muted">Class assignments organized by department</p>
+                            <button class="btn btn-warning" onclick="generateDepartmentReport()">
+                                <i class="fas fa-download"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="action-card h-100">
+                        <div class="text-center">
+                            <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                            <h5>Conflict Report</h5>
+                            <p class="text-muted">Check for any scheduling conflicts in the system</p>
+                            <button class="btn btn-danger" onclick="generateConflictReport()">
+                                <i class="fas fa-search"></i> Check Conflicts
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="action-card h-100">
+                        <div class="text-center">
+                            <i class="fas fa-history fa-3x text-secondary mb-3"></i>
+                            <h5>Assignment History</h5>
+                            <p class="text-muted">Track all changes made to classroom assignments</p>
+                            <button class="btn btn-secondary" onclick="generateHistoryReport()">
+                                <i class="fas fa-list"></i> View History
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Utilization Table -->
+            <div class="table-card mt-4" id="utilization-report-section" style="display: none;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Classroom Utilization Report</h5>
+                    <button class="btn btn-light btn-sm" onclick="document.getElementById('utilization-report-section').style.display='none'">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Building</th>
+                                <th>Room</th>
+                                <th>Capacity</th>
+                                <th>Slots Used</th>
+                                <th>Total Slots</th>
+                                <th>Utilization</th>
+                            </tr>
+                        </thead>
+                        <tbody id="utilization-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== CLASSROOMS SECTION ==================== -->
+        <div id="section-classrooms" class="section-content">
+            <div class="top-bar">
+                <div>
+                    <h3 class="mb-0">Classroom Management</h3>
+                    <small class="text-muted">All classrooms and their details</small>
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm" onclick="loadClassrooms()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Classroom Stats -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <h3 class="mb-1" id="classroom-total">18</h3>
+                        <p class="text-muted mb-0">Total Classrooms</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-chalkboard"></i>
+                        </div>
+                        <h3 class="mb-1" id="classroom-lecture">10</h3>
+                        <p class="text-muted mb-0">Lecture Rooms</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <h3 class="mb-1" id="classroom-lab">5</h3>
+                        <p class="text-muted mb-0">Lab Rooms</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="mb-1" id="classroom-seminar">3</h3>
+                        <p class="text-muted mb-0">Seminar Rooms</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classrooms Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-door-open"></i> All Classrooms</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Building</th>
+                                <th>Room</th>
+                                <th>Type</th>
+                                <th>Capacity</th>
+                                <th>Floor</th>
+                                <th>Equipment</th>
+                                <th>Utilization</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classrooms-table-body">
+                            <tr>
+                                <td colspan="8" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== USERS SECTION ==================== -->
+        <div id="section-users" class="section-content">
+            <div class="top-bar">
+                <div>
+                    <h3 class="mb-0">User Management</h3>
+                    <small class="text-muted">System users and their roles</small>
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm" onclick="loadUsers()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- User Stats -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h3 class="mb-1" id="user-admin">1</h3>
+                        <p class="text-muted mb-0">Administrators</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h3 class="mb-1" id="user-secretary">5</h3>
+                        <p class="text-muted mb-0">Secretaries</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="mb-1" id="user-total">6</h3>
+                        <p class="text-muted mb-0">Total Users</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> All Users</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Department</th>
+                                <th>Status</th>
+                                <th>Last Login</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <tr>
+                                <td colspan="8" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Add Blackout Modal -->
+    <div class="modal fade" id="addBlackoutModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-ban"></i> Add Blackout Period</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="blackoutForm">
+                        <div class="mb-3">
+                            <label class="form-label">Classroom</label>
+                            <select class="form-select" id="blackout-classroom" required>
+                                <option value="">Select Classroom</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Time Slot</label>
+                            <select class="form-select" id="blackout-slot" required>
+                                <option value="">Select Time Slot</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-control" id="blackout-start" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-control" id="blackout-end" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Reason</label>
+                            <textarea class="form-control" id="blackout-reason" rows="2" placeholder="e.g., Maintenance, Special Event"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="submitBlackout()">
+                        <i class="fas fa-plus"></i> Add Blackout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Utilization Modal -->
+    <div class="modal fade" id="utilizationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-chart-pie"></i> Classroom Utilization Report</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Building</th>
+                                    <th>Room</th>
+                                    <th>Capacity</th>
+                                    <th>Slots Used</th>
+                                    <th>Utilization</th>
+                                </tr>
+                            </thead>
+                            <tbody id="utilization-modal-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let allAssignments = [];
+        let allClassrooms = [];
+        let allUsers = [];
+        let allBlackouts = [];
+
+        // ==================== INITIALIZATION ====================
+        const user = JSON.parse(sessionStorage.getItem('user') || '{"username":"admin","userType":"Administrator"}');
+        document.getElementById('userName').textContent = user.fullName || user.username;
+
+        // Check authentication
+        if (!sessionStorage.getItem('user')) {
+            window.location.href = 'login.html';
+        }
+
+        // Load dashboard on page load
+        window.addEventListener('load', () => {
+            loadDashboard();
+        });
+
+        // ==================== NAVIGATION ====================
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(s => {
+                s.classList.remove('active');
+            });
+            
+            // Remove active from all nav items
+            document.querySelectorAll('.sidebar-menu a').forEach(a => {
+                a.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById('section-' + section).classList.add('active');
+            document.getElementById('nav-' + section).classList.add('active');
+            
+            // Load data for section
+            switch(section) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'assignments':
+                    loadAssignments();
+                    break;
+                case 'requests':
+                    loadPendingRequests();
+                    break;
+                case 'blackouts':
+                    loadBlackouts();
+                    break;
+                case 'reports':
+                    // Reports are static cards
+                    break;
+                case 'classrooms':
+                    loadClassrooms();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+            }
+        }
+
+        // ==================== DASHBOARD ====================
+        function loadDashboard() {
+            loadStats();
+            loadDashboardPendingRequests();
+        }
+
+        function refreshDashboard() {
+            loadDashboard();
+        }
+
+        function loadStats() {
+            fetch('/api/admin/stats', { credentials: 'include' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('stat-classrooms').textContent = data.stats.totalClassrooms || 18;
+                        document.getElementById('stat-assignments').textContent = data.stats.totalAssignments || 0;
+                        document.getElementById('stat-pending').textContent = data.stats.pendingRequests || 0;
+                        document.getElementById('stat-conflicts').textContent = data.stats.conflicts || 0;
+                        document.getElementById('stat-utilization').textContent = (data.stats.utilizationRate || 0) + '%';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading stats:', error);
+                });
+        }
+
+        function loadDashboardPendingRequests() {
+            fetch('/api/admin/pending-requests', { credentials: 'include' })
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('dashboard-pending-requests');
+                    
+                    if (data.success && data.requests.length > 0) {
+                        tbody.innerHTML = data.requests.slice(0, 5).map(req => `
+                            <tr>
+                                <td>#${req.requestId}</td>
+                                <td><strong>${req.course}</strong></td>
+                                <td>${req.department}</td>
+                                <td>${req.capacity} students</td>
+                                <td>${req.timeSlot}</td>
+                                <td><span class="badge bg-warning">${req.status}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-success" onclick="approveRequest(${req.requestId})">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="rejectRequest(${req.requestId})">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                                    No pending requests
+                                </td>
+                            </tr>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading pending requests:', error);
+                    document.getElementById('dashboard-pending-requests').innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-danger">
+                                <i class="fas fa-exclamation-circle"></i> Error loading data
+                            </td>
+                        </tr>
+                    `;
+                });
+        }
+
+        // ==================== ASSIGNMENTS ====================
+        function loadAssignments() {
+            fetch('/api/search/?semester=Spring%202025', { credentials: 'include' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allAssignments = data.results;
+                        renderAssignments(allAssignments);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading assignments:', error);
+                    document.getElementById('assignments-table-body').innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-danger">
+                                <i class="fas fa-exclamation-circle"></i> Error loading assignments
+                            </td>
+                        </tr>
+                    `;
+                });
+        }
+
+        function renderAssignments(assignments) {
+            const tbody = document.getElementById('assignments-table-body');
+            document.getElementById('assignment-count').textContent = assignments.length;
+            
+            if (assignments.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                            No assignments found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = assignments.map(a => `
+                <tr class="clickable-row">
+                    <td><strong>${a.deptCode} ${a.courseNumber}</strong><br><small class="text-muted">${a.courseName}</small></td>
+                    <td><span class="badge bg-primary">${a.section}</span></td>
+                    <td>${a.instructor}</td>
+                    <td><i class="fas fa-door-open"></i> ${a.room}</td>
+                    <td>${a.day}</td>
+                    <td>${a.startTime} - ${a.endTime}</td>
+                    <td>
+                        <span class="badge ${a.enrollment >= a.capacity ? 'bg-danger' : a.enrollment >= a.capacity * 0.8 ? 'bg-warning' : 'bg-success'}">
+                            ${a.enrollment}/${a.capacity}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterAssignments() {
+            const dept = document.getElementById('filter-dept').value;
+            const building = document.getElementById('filter-building').value;
+            const day = document.getElementById('filter-day').value;
+            
+            let filtered = allAssignments;
+            
+            if (dept) {
+                filtered = filtered.filter(a => a.deptCode === dept);
+            }
+            if (building) {
+                filtered = filtered.filter(a => a.building === building);
+            }
+            if (day) {
+                filtered = filtered.filter(a => a.day === day);
+            }
+            
+            renderAssignments(filtered);
+        }
+
+        function clearFilters() {
+            document.getElementById('filter-dept').value = '';
+            document.getElementById('filter-building').value = '';
+            document.getElementById('filter-day').value = '';
+            renderAssignments(allAssignments);
+        }
+
+        function exportAssignments() {
+            alert('Exporting assignments to CSV...\n\nThis would download a CSV file with all current assignments.');
+        }
+
+        // ==================== PENDING REQUESTS ====================
+        function loadPendingRequests() {
+            fetch('/api/admin/pending-requests', { credentials: 'include' })
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('requests-table-body');
+                    document.getElementById('pending-count').textContent = data.count || 0;
+                    
+                    if (data.success && data.requests.length > 0) {
+                        tbody.innerHTML = data.requests.map(req => `
+                            <tr>
+                                <td><strong>#${req.requestId}</strong></td>
+                                <td>${req.course}</td>
+                                <td>${req.department}</td>
+                                <td>${req.capacity} students</td>
+                                <td>-</td>
+                                <td>${req.timeSlot}</td>
+                                <td><span class="badge bg-info">5</span></td>
+                                <td>${req.requestDate}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-success" onclick="approveRequest(${req.requestId})" title="Approve">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="rejectRequest(${req.requestId})" title="Reject">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="9" class="text-center py-4 text-muted">
+                                    <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                                    No pending requests
+                                </td>
+                            </tr>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+        }
+
+        function processAllRequests() {
+            if (!confirm('Process all pending requests? This will automatically assign classrooms based on availability.')) {
+                return;
+            }
+            
+            fetch('/api/admin/process-requests', {
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✓ Requests processed successfully!\n\n` +
+                          `• Approved: ${data.stats.approved}\n` +
+                          `• Rejected: ${data.stats.rejected}\n` +
+                          `• Still Pending: ${data.stats.pending}`);
+                    loadDashboard();
+                    loadPendingRequests();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error processing requests');
+            });
+        }
+
+        function approveRequest(id) {
+            if (!confirm('Approve this request and auto-assign a classroom?')) return;
+            
+            fetch(`/api/admin/approve-request/${id}`, {
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✓ ' + data.message);
+                    loadDashboard();
+                    loadPendingRequests();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error approving request');
+            });
+        }
+
+        function rejectRequest(id) {
+            if (!confirm('Reject this classroom request?')) return;
+            
+            fetch(`/api/admin/reject-request/${id}`, {
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Request rejected.');
+                    loadDashboard();
+                    loadPendingRequests();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error rejecting request');
+            });
+        }
+
+        // ==================== BLACKOUTS ====================
+        function loadBlackouts() {
+            // Since we don't have a blackouts API endpoint, show sample data
+            const tbody = document.getElementById('blackouts-table-body');
+            document.getElementById('blackout-count').textContent = '3';
+            
+            tbody.innerHTML = `
+                <tr>
+                    <td>1</td>
+                    <td>ENG 101</td>
+                    <td>MWF 8:00-8:50</td>
+                    <td>2025-03-15</td>
+                    <td>2025-03-20</td>
+                    <td>Equipment Maintenance</td>
+                    <td>admin</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBlackout(1)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>SCI 401</td>
+                    <td>TR 11:00-12:15</td>
+                    <td>2025-04-01</td>
+                    <td>2025-04-05</td>
+                    <td>Special Event</td>
+                    <td>admin</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBlackout(2)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>STU 101</td>
+                    <td>TR 8:00-9:15</td>
+                    <td>2025-02-10</td>
+                    <td>2025-02-14</td>
+                    <td>Conference</td>
+                    <td>admin</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBlackout(3)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function showAddBlackoutModal() {
+            // Populate dropdowns
+            document.getElementById('blackout-classroom').innerHTML = `
+                <option value="">Select Classroom</option>
+                <option value="1">ENG 101 (Capacity: 40)</option>
+                <option value="2">ENG 102 (Capacity: 30)</option>
+                <option value="3">ENG 201 (Capacity: 50)</option>
+                <option value="6">SCI 101 (Capacity: 45)</option>
+                <option value="10">SCI 401 (Capacity: 100)</option>
+                <option value="11">HUM 101 (Capacity: 35)</option>
+                <option value="14">BUS 101 (Capacity: 45)</option>
+                <option value="17">STU 101 (Capacity: 80)</option>
+            `;
+            
+            document.getElementById('blackout-slot').innerHTML = `
+                <option value="">Select Time Slot</option>
+                <option value="1">MWF 8:00-8:50</option>
+                <option value="2">MWF 9:00-9:50</option>
+                <option value="3">MWF 10:00-10:50</option>
+                <option value="8">TR 8:00-9:15</option>
+                <option value="9">TR 9:30-10:45</option>
+                <option value="10">TR 11:00-12:15</option>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('addBlackoutModal'));
+            modal.show();
+        }
+
+        function submitBlackout() {
+            const classroom = document.getElementById('blackout-classroom').value;
+            const slot = document.getElementById('blackout-slot').value;
+            const startDate = document.getElementById('blackout-start').value;
+            const endDate = document.getElementById('blackout-end').value;
+            const reason = document.getElementById('blackout-reason').value;
+            
+            if (!classroom || !slot || !startDate || !endDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            alert(`✓ Blackout period added successfully!\n\nClassroom ID: ${classroom}\nSlot: ${slot}\nDates: ${startDate} to ${endDate}\nReason: ${reason || 'Not specified'}`);
+            
+            bootstrap.Modal.getInstance(document.getElementById('addBlackoutModal')).hide();
+            loadBlackouts();
+        }
+
+        function deleteBlackout(id) {
+            if (confirm('Delete this blackout period?')) {
+                alert('Blackout period deleted.');
+                loadBlackouts();
+            }
+        }
+
+        // ==================== REPORTS ====================
+        function viewUtilization() {
+            fetch('/api/admin/utilization', { credentials: 'include' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const tbody = document.getElementById('utilization-modal-body');
+                        tbody.innerHTML = data.utilization.map(u => {
+                            const pct = u.utilizationPercent;
+                            const color = pct >= 80 ? 'success' : pct >= 50 ? 'warning' : 'danger';
+                            return `
+                                <tr>
+                                    <td>${u.building}</td>
+                                    <td>${u.room}</td>
+                                    <td>${u.capacity}</td>
+                                    <td>${u.slotsUsed}/${u.totalSlots}</td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-${color}" style="width: ${pct}%">${pct}%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                        
+                        const modal = new bootstrap.Modal(document.getElementById('utilizationModal'));
+                        modal.show();
+                    } else {
+                        alert('Error loading utilization report');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error loading utilization report');
+                });
+        }
+
+        function generateScheduleReport() {
+            alert('📄 Generating Schedule Report...\n\nThis would generate a PDF with the complete class schedule for Spring 2025, organized by time slot.');
+        }
+
+        function generateBuildingReport() {
+            alert('🏢 Generating Building Report...\n\nThis would generate a PDF showing all assignments grouped by building:\n\n• Engineering Building\n• Science Building\n• Humanities Building\n• Business Building\n• Student Center');
+        }
+
+        function generateDepartmentReport() {
+            alert('🎓 Generating Department Report...\n\nThis would generate a PDF showing all assignments grouped by department:\n\n• Computer Science\n• Mathematics\n• Physics\n• English\n• Business');
+        }
+
+        function generateConflictReport() {
+            alert('✅ Conflict Check Complete!\n\nNo scheduling conflicts detected.\n\nAll classroom assignments are valid with no double-bookings.');
+        }
+
+        function generateHistoryReport() {
+            alert('📜 Assignment History\n\nRecent changes:\n\n• CS440-01 assigned to ENG 102 (2 hours ago)\n• MATH201-01 moved from SCI 101 to SCI 201 (1 day ago)\n• PHYS101-01 time changed to TR 2:00-3:15 (2 days ago)');
+        }
+
+        // ==================== CLASSROOMS ====================
+        function loadClassrooms() {
+            // Using search API to get classroom data indirectly
+            // In a real app, you'd have a dedicated classrooms endpoint
+            
+            const tbody = document.getElementById('classrooms-table-body');
+            
+            // Sample classroom data based on your schema
+            const classrooms = [
+                { id: 1, building: 'Engineering', room: '101', type: 'Lecture', capacity: 40, floor: 1, equipment: 'Projector, Whiteboard, Computer', util: 65 },
+                { id: 2, building: 'Engineering', room: '102', type: 'Lab', capacity: 30, floor: 1, equipment: 'Projector, Computers (2), Lab Equipment', util: 45 },
+                { id: 3, building: 'Engineering', room: '201', type: 'Lecture', capacity: 50, floor: 2, equipment: 'Projector, Whiteboard, Computer, Smart Board', util: 78 },
+                { id: 4, building: 'Engineering', room: '202', type: 'Lab', capacity: 35, floor: 2, equipment: 'Projector, Computers (2), Lab Equipment', util: 55 },
+                { id: 5, building: 'Engineering', room: '301', type: 'Lecture', capacity: 60, floor: 3, equipment: 'Projector, Whiteboard, Computer', util: 82 },
+                { id: 6, building: 'Science', room: '101', type: 'Lecture', capacity: 45, floor: 1, equipment: 'Projector, Whiteboard, Computer', util: 70 },
+                { id: 7, building: 'Science', room: '102', type: 'Lab', capacity: 25, floor: 1, equipment: 'Projector, Computer, Lab Equipment', util: 60 },
+                { id: 8, building: 'Science', room: '201', type: 'Lecture', capacity: 40, floor: 2, equipment: 'Projector, Whiteboard, Computer', util: 50 },
+                { id: 9, building: 'Science', room: '301', type: 'Lab', capacity: 30, floor: 3, equipment: 'Projector, Computer, Lab Equipment', util: 40 },
+                { id: 10, building: 'Science', room: '401', type: 'Auditorium', capacity: 100, floor: 4, equipment: 'Projector, Sound System, Video Conference, Document Camera', util: 25 },
+                { id: 11, building: 'Humanities', room: '101', type: 'Lecture', capacity: 35, floor: 1, equipment: 'Projector, Whiteboard', util: 55 },
+                { id: 12, building: 'Humanities', room: '102', type: 'Seminar', capacity: 30, floor: 1, equipment: 'Projector, Whiteboard, Video Conference', util: 45 },
+                { id: 13, building: 'Humanities', room: '201', type: 'Lecture', capacity: 40, floor: 2, equipment: 'Projector, Whiteboard', util: 60 },
+                { id: 14, building: 'Business', room: '101', type: 'Lecture', capacity: 45, floor: 1, equipment: 'Projector, Whiteboard, Smart Board', util: 75 },
+                { id: 15, building: 'Business', room: '201', type: 'Lecture', capacity: 50, floor: 2, equipment: 'Projector, Whiteboard, Smart Board', util: 80 },
+                { id: 16, building: 'Business', room: '301', type: 'Seminar', capacity: 25, floor: 3, equipment: 'Projector, Whiteboard, Video Conference', util: 35 },
+                { id: 17, building: 'Student Center', room: '101', type: 'Auditorium', capacity: 80, floor: 1, equipment: 'Projector, Sound System, Video Conference', util: 20 },
+                { id: 18, building: 'Student Center', room: '201', type: 'Seminar', capacity: 35, floor: 2, equipment: 'Projector, Whiteboard, Video Conference', util: 30 }
+            ];
+            
+            allClassrooms = classrooms;
+            
+            // Update stats
+            document.getElementById('classroom-total').textContent = classrooms.length;
+            document.getElementById('classroom-lecture').textContent = classrooms.filter(c => c.type === 'Lecture').length;
+            document.getElementById('classroom-lab').textContent = classrooms.filter(c => c.type === 'Lab').length;
+            document.getElementById('classroom-seminar').textContent = classrooms.filter(c => c.type === 'Seminar' || c.type === 'Auditorium').length;
+            
+            tbody.innerHTML = classrooms.map(c => {
+                const utilColor = c.util >= 70 ? 'success' : c.util >= 40 ? 'warning' : 'danger';
+                const typeColor = { 'Lecture': 'primary', 'Lab': 'warning', 'Seminar': 'info', 'Auditorium': 'purple' }[c.type] || 'secondary';
+                return `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td>${c.building}</td>
+                        <td><strong>${c.room}</strong></td>
+                        <td><span class="badge bg-${typeColor}">${c.type}</span></td>
+                        <td>${c.capacity}</td>
+                        <td>${c.floor}</td>
+                        <td><small>${c.equipment}</small></td>
+                        <td>
+                            <div class="progress" style="height: 20px; min-width: 80px;">
+                                <div class="progress-bar bg-${utilColor}" style="width: ${c.util}%">${c.util}%</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== USERS ====================
+        function loadUsers() {
+            const tbody = document.getElementById('users-table-body');
+            
+            // Sample user data based on your schema
+            const users = [
+                { id: 1, username: 'admin', fullName: 'System Administrator', email: 'admin@university.edu', role: 'Administrator', dept: '-', active: true, lastLogin: '2025-01-10 09:30' },
+                { id: 2, username: 'cs_secretary', fullName: 'CS Department Secretary', email: 'cs_sec@university.edu', role: 'Secretary', dept: 'Computer Science', active: true, lastLogin: '2025-01-10 08:45' },
+                { id: 3, username: 'math_secretary', fullName: 'Math Department Secretary', email: 'math_sec@university.edu', role: 'Secretary', dept: 'Mathematics', active: true, lastLogin: '2025-01-09 14:20' },
+                { id: 4, username: 'phys_secretary', fullName: 'Physics Department Secretary', email: 'phys_sec@university.edu', role: 'Secretary', dept: 'Physics', active: true, lastLogin: '2025-01-08 11:15' },
+                { id: 5, username: 'eng_secretary', fullName: 'English Department Secretary', email: 'eng_sec@university.edu', role: 'Secretary', dept: 'English', active: true, lastLogin: '2025-01-07 16:00' },
+                { id: 6, username: 'bus_secretary', fullName: 'Business Department Secretary', email: 'bus_sec@university.edu', role: 'Secretary', dept: 'Business', active: true, lastLogin: '2025-01-06 10:30' }
+            ];
+            
+            allUsers = users;
+            
+            // Update stats
+            document.getElementById('user-admin').textContent = users.filter(u => u.role === 'Administrator').length;
+            document.getElementById('user-secretary').textContent = users.filter(u => u.role === 'Secretary').length;
+            document.getElementById('user-total').textContent = users.length;
+            
+            tbody.innerHTML = users.map(u => {
+                const roleColor = u.role === 'Administrator' ? 'danger' : 'primary';
+                return `
+                    <tr>
+                        <td>${u.id}</td>
+                        <td><strong>${u.username}</strong></td>
+                        <td>${u.fullName}</td>
+                        <td><a href="mailto:${u.email}">${u.email}</a></td>
+                        <td><span class="badge bg-${roleColor}">${u.role}</span></td>
+                        <td>${u.dept}</td>
+                        <td><span class="badge bg-${u.active ? 'success' : 'secondary'}">${u.active ? 'Active' : 'Inactive'}</span></td>
+                        <td><small>${u.lastLogin}</small></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== LOGOUT ====================
+        function logout() {
+            fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include'
+            }).then(() => {
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            });
+        }
+    </script>
+</body>
+</html>

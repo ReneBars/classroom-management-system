@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .hero-section {
+            padding: 80px 0;
+            color: white;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            opacity: 0.95;
+        }
+        
+        .card-custom {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+        
+        .card-custom:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .btn-custom {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom {
+            background: var(--secondary-color);
+            border: none;
+            color: white;
+        }
+        
+        .btn-primary-custom:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 30px;
+            margin: 15px 0;
+        }
+        
+        .user-type-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+        }
+        
+        .navbar-custom {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stats-section {
+            background: white;
+            padding: 60px 0;
+            margin-top: 60px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-school"></i> Classroom Management
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#access">Access</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="student-search.html">Student Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-primary-custom text-white ms-2" href="login.html">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" style="margin-top: 70px;">
+        <div class="container text-center">
+            <h1 class="hero-title">
+                <i class="fas fa-door-open"></i> Classroom Management System
+            </h1>
+            <p class="hero-subtitle">
+                Efficient scheduling and resource management for modern universities
+            </p>
+            <div class="mt-4">
+                <a href="student-search.html" class="btn btn-light btn-custom me-3">
+                    <i class="fas fa-search"></i> Search Classes
+                </a>
+                <a href="login.html" class="btn btn-outline-light btn-custom">
+                    <i class="fas fa-user"></i> Staff Login
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <h2 class="text-center text-white mb-5">Key Features</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom feature-card">
+                        <div class="card-body text-center">
+                            <div class="card-icon text-primary">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <h4>Automatic Assignment</h4>
+                            <p>Intelligent algorithm automatically assigns classrooms based on capacity, equipment, and availability</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom feature-card">
+                        <div class="card-body text-center">
+                            <div class="card-icon text-success">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h4>Conflict Resolution</h4>
+                            <p>Real-time conflict detection prevents double-booking and ensures optimal space utilization</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom feature-card">
+                        <div class="card-body text-center">
+                            <div class="card-icon text-danger">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h4>Analytics & Reports</h4>
+                            <p>Comprehensive reporting tools for tracking utilization, assignments, and departmental needs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Access Levels Section -->
+    <section id="access" class="stats-section">
+        <div class="container">
+            <h2 class="text-center mb-5">Who Can Use This System?</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom">
+                        <div class="card-body user-type-card">
+                            <div class="text-center">
+                                <i class="fas fa-user-graduate fa-4x mb-3"></i>
+                                <h3>Students</h3>
+                                <p class="mb-4">Search and view class schedules by course, building, time, or department</p>
+                                <a href="student-search.html" class="btn btn-light btn-custom">
+                                    Start Searching
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom">
+                        <div class="card-body user-type-card">
+                            <div class="text-center">
+                                <i class="fas fa-user-tie fa-4x mb-3"></i>
+                                <h3>Department Secretaries</h3>
+                                <p class="mb-4">Submit classroom requests and manage departmental scheduling needs</p>
+                                <a href="login.html" class="btn btn-light btn-custom">
+                                    Login
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card card-custom">
+                        <div class="card-body user-type-card">
+                            <div class="text-center">
+                                <i class="fas fa-user-shield fa-4x mb-3"></i>
+                                <h3>Administrators</h3>
+                                <p class="mb-4">Full system access for managing assignments, blackouts, and reports</p>
+                                <a href="login.html" class="btn btn-light btn-custom">
+                                    Admin Login
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-5" style="background: rgba(255,255,255,0.1); color: white;">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 stat-item">
+                    <div class="stat-number" style="color: white;">18+</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.9);">Classrooms</div>
+                </div>
+                <div class="col-md-3 stat-item">
+                    <div class="stat-number" style="color: white;">6</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.9);">Departments</div>
+                </div>
+                <div class="col-md-3 stat-item">
+                    <div class="stat-number" style="color: white;">5</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.9);">Buildings</div>
+                </div>
+                <div class="col-md-3 stat-item">
+                    <div class="stat-number" style="color: white;">100%</div>
+                    <div class="stat-label" style="color: rgba(255,255,255,0.9);">Automated</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4" style="background: rgba(0,0,0,0.2); color: white;">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2024 Classroom Management System. COMP 440 Course Project.</p>
+            <p class="mb-0 mt-2">
+                <small>Developed for efficient university resource management</small>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
